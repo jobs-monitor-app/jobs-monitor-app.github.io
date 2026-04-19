@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job's Monitor</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#11182d;
+      --panel-2:#17213d;
+      --text:#eef3ff;
+      --muted:#9dacd3;
+      --line:rgba(255,255,255,.1);
+      --brand:#6ea8fe;
+      --brand2:#8b7cff;
+      --warn:#ffcc7a;
+      --warn-bg:#33250a;
+      --good:#8be28b;
+      --input:#0d1430;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(110,168,254,.15), transparent 28%),
+        radial-gradient(circle at top right, rgba(139,124,255,.12), transparent 22%),
+        linear-gradient(180deg, #0a0f1d, #0d1326 60%, #0b1020);
+    }
+    .container{
+      max-width:1180px;
+      margin:0 auto;
+      padding:28px 18px 40px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand-mark{
+      width:42px;height:42px;border-radius:14px;
+      background:linear-gradient(135deg,var(--brand),var(--brand2));
+      box-shadow:0 12px 30px rgba(110,168,254,.25);
+    }
+    .brand h1{
+      margin:0;
+      font-size:1.28rem;
+      letter-spacing:-0.02em;
+    }
+    .brand p{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:.92rem;
+    }
+    .top-actions{
+      display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:#d8e2ff;
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:.84rem;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:300px 1fr;
+      gap:18px;
+    }
+    .card{
+      background:rgba(17,24,45,.92);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 14px 40px rgba(0,0,0,.28);
+    }
+    .sidebar{
+      padding:18px;
+      align-self:start;
+      position:sticky;
+      top:18px;
+    }
+    .section-title{
+      margin:0 0 14px;
+      font-size:1rem;
+      color:#f3f6ff;
+    }
+    .field{
+      margin-bottom:14px;
+    }
+    label{
+      display:block;
+      font-size:.9rem;
+      color:#cdd7f7;
+      margin-bottom:8px;
+    }
+    input, select{
+      width:100%;
+      border:1px solid var(--line);
+      background:var(--input);
+      color:var(--text);
+      border-radius:12px;
+      padding:13px 14px;
+      outline:none;
+    }
+    input:focus, select:focus{
+      border-color:rgba(110,168,254,.7);
+      box-shadow:0 0 0 4px rgba(110,168,254,.12);
+    }
+    .btn{
+      width:100%;
+      border:0;
+      border-radius:12px;
+      padding:13px 16px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .btn-primary{
+      background:linear-gradient(135deg,var(--brand),var(--brand2));
+      color:#fff;
+    }
+    .btn-secondary{
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+    .stack{display:grid;gap:10px}
+    .meta{
+      margin-top:16px;
+      padding:12px 13px;
+      border-radius:12px;
+      border:1px solid rgba(255,204,122,.22);
+      background:rgba(255,204,122,.08);
+      color:#ffdca8;
+      font-size:.88rem;
+      line-height:1.5;
+    }
+    .main{
+      display:grid;
+      gap:18px;
+    }
+    .hero{
+      padding:22px;
+      display:grid;
+      grid-template-columns:1.3fr .8fr;
+      gap:18px;
+      align-items:center;
+    }
+    .hero h2{
+      margin:0 0 10px;
+      font-size:2rem;
+      line-height:1.05;
+      letter-spacing:-0.03em;
+    }
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.65;
+      max-width:760px;
+    }
+    .hero-stat{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+    }
+    .hero-stat .big{
+      font-size:2rem;
+      font-weight:800;
+      margin:0 0 6px;
+    }
+    .hero-stat .small{
+      color:var(--muted);
+      line-height:1.5;
+      font-size:.94rem;
+    }
+    .toolbar{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:center;
+      padding:18px 20px;
+      border-bottom:1px solid var(--line);
+    }
+    .toolbar-left h3{
+      margin:0 0 4px;
+      font-size:1.02rem;
+    }
+    .toolbar-left p{
+      margin:0;
+      color:var(--muted);
+      font-size:.9rem;
+    }
+    .status-inline{
+      color:#d6dfff;
+      font-size:.9rem;
+    }
+    .status-inline strong{
+      color:#fff;
+    }
+    .results-wrap{
+      padding:18px 20px 20px;
+    }
+    .results-list{
+      display:grid;
+      gap:14px;
+    }
+    .result{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      border-radius:16px;
+      padding:16px;
+    }
+    .result-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom:8px;
+    }
+    .user{
+      font-weight:700;
+      color:#fff;
+    }
+    .time{
+      color:var(--muted);
+      font-size:.88rem;
+      white-space:nowrap;
+    }
+    .text{
+      color:#e8efff;
+      line-height:1.65;
+      white-space:pre-wrap;
+      margin:8px 0 12px;
+    }
+    .links{
+      display:flex;gap:14px;flex-wrap:wrap;
+      font-size:.92rem;
+    }
+    .links a{
+      color:#9fc0ff;
+      text-decoration:none;
+    }
+    .tagrow{
+      display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+    }
+    .tag{
+      font-size:.78rem;
+      padding:5px 9px;
+      border-radius:999px;
+      background:rgba(139,124,255,.12);
+      border:1px solid rgba(139,124,255,.22);
+      color:#d9d0ff;
+    }
+    .empty{
+      border:1px dashed rgba(255,255,255,.14);
+      background:rgba(255,255,255,.02);
+      border-radius:16px;
+      padding:34px 20px;
+      text-align:center;
+      color:#b7c3e8;
+    }
+    .codebox{
+      margin-top:16px;
+      background:#0a1022;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      color:#cfd9f8;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:.83rem;
+      white-space:pre-wrap;
+      word-break:break-word;
+      max-height:220px;
+      overflow:auto;
+    }
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(3,6,16,.72);
+      display:none;
+      place-items:center;
+      z-index:50;
+      padding:18px;
+    }
+    .modal.show{display:grid}
+    .dialog{
+      width:min(580px, 100%);
+      background:#11182d;
+      border:1px solid var(--line);
+      border-radius:20px;
+      box-shadow:0 25px 80px rgba(0,0,0,.5);
+      overflow:hidden;
+    }
+    .dialog-head{
+      padding:18px 20px 12px;
+      border-bottom:1px solid var(--line);
+    }
+    .dialog-head h4{
+      margin:0;
+      font-size:1.08rem;
+    }
+    .dialog-body{
+      padding:18px 20px;
+    }
+    .dialog-body p{
+      margin:0 0 12px;
+      color:#d6def8;
+      line-height:1.65;
+    }
+    .dialog-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      padding:0 20px 20px;
+      flex-wrap:wrap;
+    }
+    .inline-note{
+      margin-top:8px;
+      color:#ffcf86;
+      font-size:.88rem;
+    }
+    .subtle{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+    @media (max-width: 980px){
+      .layout, .hero{grid-template-columns:1fr}
+      .sidebar{position:static}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <h1>Job's Monitor</h1>
+          <p>Search Threads for job-related posts by keyword</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="chip">Threads Search</span>
+        <span class="chip">Realtime Results</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="card sidebar">
+        <h3 class="section-title">Search</h3>
+
+        <div class="field">
+          <label for="keyword">Keyword</label>
+          <input id="keyword" type="text" value="openai" placeholder="Enter keyword" />
+        </div>
+
+        <div class="field">
+          <label for="mode">Search mode</label>
+          <select id="mode">
+            <option value="TAG" selected>TAG</option>
+            <option value="TOP">TOP</option>
+            <option value="RECENT">RECENT</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="limit">Result limit</label>
+          <select id="limit">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+          </select>
+        </div>
+
+        <div class="stack">
+          <button id="fetchBtn" class="btn btn-primary">Fetch Results</button>
+          <button id="sampleBtn" class="btn btn-secondary">Load Sample Results</button>
+        </div>
+
+        <div class="meta" id="metaStatus">
+          Verification status: pending Meta approval.
+        </div>
+
+        <div class="codebox" id="requestPreview"></div>
+      </aside>
+
+      <main class="main">
+        <section class="card hero">
+          <div>
+            <h2>Monitor hiring signals from public Threads conversations</h2>
+            <p>
+              Track keywords, discover posts that may contain job offers or hiring activity, and review matching content in one place.
+            </p>
+          </div>
+          <div class="hero-stat">
+            <div class="big" id="heroCount">0</div>
+            <div class="small">results currently loaded for the active search</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <h3>Results</h3>
+              <p id="resultsInfo">No search has been run yet.</p>
+            </div>
+            <div class="status-inline" id="liveStatus">
+              Status: <strong>Idle</strong>
+            </div>
+          </div>
+
+          <div class="results-wrap">
+            <div id="results" class="results-list">
+              <div class="empty">
+                Enter a keyword and fetch results to begin.
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="warningModal">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h4>Continue with live fetch</h4>
+      </div>
+      <div class="dialog-body">
+        <p>
+          Live fetching is currently subject to Meta verification limits. Until approval is completed,
+          requests may be restricted or unavailable.
+        </p>
+        <p>
+          Enter a Threads access token to continue with this fetch request.
+        </p>
+        <input id="tokenInput" type="password" placeholder="Paste THREADS_ACCESS_TOKEN" />
+        <div class="inline-note">
+          Current limitation is expected to be removed after Meta verification is approved.
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="cancelBtn" class="btn btn-secondary" style="width:auto;">Cancel</button>
+        <button id="continueBtn" class="btn btn-primary" style="width:auto;">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const els = {
+      keyword: document.getElementById('keyword'),
+      mode: document.getElementById('mode'),
+      limit: document.getElementById('limit'),
+      fetchBtn: document.getElementById('fetchBtn'),
+      sampleBtn: document.getElementById('sampleBtn'),
+      requestPreview: document.getElementById('requestPreview'),
+      results: document.getElementById('results'),
+      resultsInfo: document.getElementById('resultsInfo'),
+      heroCount: document.getElementById('heroCount'),
+      liveStatus: document.getElementById('liveStatus'),
+      metaStatus: document.getElementById('metaStatus'),
+      warningModal: document.getElementById('warningModal'),
+      tokenInput: document.getElementById('tokenInput'),
+      cancelBtn: document.getElementById('cancelBtn'),
+      continueBtn: document.getElementById('continueBtn')
+    };
+
+    function escapeHtml(str='') {
+      return str.replace(/[&<>"']/g, m => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+      }[m]));
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return 'Unknown time';
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return ts;
+      return d.toLocaleString();
+    }
+
+    function isJobRelated(text='') {
+      const t = text.toLowerCase();
+      const keys = [
+        'hiring','job','jobs','recruit','recruiting','career','careers','apply',
+        'engineer','developer','designer','product manager','frontend','backend',
+        'intern','full-time','part-time','opening','role'
+      ];
+      return keys.some(k => t.includes(k));
+    }
+
+    function updateRequestPreview() {
+      const q = (els.keyword.value || '').trim() || 'openai';
+      const mode = els.mode.value;
+      els.requestPreview.textContent =
+`GET https://graph.threads.net/v1.0/keyword_search
+?q=${q}
+&search_mode=${mode}
+&fields=id,text,username,permalink,timestamp
+&access_token=YOUR_THREADS_ACCESS_TOKEN`;
+    }
+
+    function setStatus(text, strongText) {
+      els.liveStatus.innerHTML = `Status: <strong>${escapeHtml(strongText)}</strong>`;
+      els.resultsInfo.textContent = text;
+    }
+
+    function renderResults(items, sourceLabel) {
+      const list = Array.isArray(items) ? items : [];
+      els.heroCount.textContent = String(list.length);
+
+      if (!list.length) {
+        els.results.innerHTML = `<div class="empty">No matching posts found.</div>`;
+        setStatus('No matching posts found for the current search.', 'Complete');
+        return;
+      }
+
+      els.results.innerHTML = list.map(item => {
+        const tags = [];
+        if (isJobRelated(item.text || '')) tags.push('Job-related');
+        if (!tags.length) tags.push('Keyword match');
+
+        return `
+          <article class="result">
+            <div class="tagrow">
+              ${tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+            <div class="result-top">
+              <div class="user">@${escapeHtml(item.username || 'unknown')}</div>
+              <div class="time">${escapeHtml(fmtTime(item.timestamp))}</div>
+            </div>
+            <div class="text">${escapeHtml(item.text || '')}</div>
+            <div class="links">
+              ${item.permalink ? `<a href="${escapeHtml(item.permalink)}" target="_blank" rel="noopener noreferrer">Open post</a>` : ''}
+              ${item.id ? `<span class="subtle">ID: ${escapeHtml(String(item.id))}</span>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      setStatus(`${list.length} results loaded from ${sourceLabel}.`, 'Complete');
+    }
+
+    function openModal() {
+      els.warningModal.classList.add('show');
+      setTimeout(() => els.tokenInput.focus(), 20);
+    }
+
+    function closeModal() {
+      els.warningModal.classList.remove('show');
+      els.tokenInput.value = '';
+    }
+
+    async function fetchLive(token) {
+      const q = (els.keyword.value || '').trim() || 'openai';
+      const mode = els.mode.value;
+      const limit = Number(els.limit.value) || 10;
+
+      els.fetchBtn.disabled = true;
+      els.continueBtn.disabled = true;
+      setStatus('Fetching live results...', 'Running');
+      els.results.innerHTML = `<div class="empty">Fetching results...</div>`;
+
+      try {
+        const url = new URL('https://graph.threads.net/v1.0/keyword_search');
+        url.searchParams.set('q', q);
+        url.searchParams.set('search_mode', mode);
+        url.searchParams.set('fields', 'id,text,username,permalink,timestamp');
+        url.searchParams.set('access_token', token);
+
+        const resp = await fetch(url.toString(), { method: 'GET' });
+        const data = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+          throw new Error((data && data.error && data.error.message) || `HTTP ${resp.status}`);
+        }
+
+        let items = Array.isArray(data.data) ? data.data : [];
+        items = items.slice(0, limit);
+        renderResults(items, 'Threads API');
+        closeModal();
+      } catch (err) {
+        els.heroCount.textContent = '0';
+        els.results.innerHTML = `
+          <div class="empty" style="text-align:left;">
+            <strong>Unable to complete the live fetch.</strong><br><br>
+            ${escapeHtml(err && err.message ? err.message : String(err))}<br><br>
+            This request may be limited until Meta verification is approved. After approval, live fetching is expected to work normally with a valid token.
+          </div>
+        `;
+        setStatus('Live fetch could not be completed.', 'Blocked');
+      } finally {
+        els.fetchBtn.disabled = false;
+        els.continueBtn.disabled = false;
+      }
+    }
+
+    function loadSample() {
+      const keyword = (els.keyword.value || '').trim() || 'openai';
+      const now = Date.now();
+      const items = [
+        {
+          id: '30001',
+          username: 'tech_hiring_feed',
+          permalink: 'https://www.threads.net/',
+          timestamp: new Date(now - 1000 * 60 * 45).toISOString(),
+          text: `Hiring frontend engineer for AI workflow product. Experience with React preferred. Keyword: ${keyword}.`
+        },
+        {
+          id: '30002',
+          username: 'startup_talent',
+          permalink: 'https://www.threads.net/',
+          timestamp: new Date(now - 1000 * 60 * 160).toISOString(),
+          text: `Recruiting product designer and backend developer for a fast-growing team working around ${keyword}.`
+        },
+        {
+          id: '30003',
+          username: 'career_watch',
+          permalink: 'https://www.threads.net/',
+          timestamp: new Date(now - 1000 * 60 * 320).toISOString(),
+          text: `New job opening: software engineer, remote-friendly, full-time. Apply this week. Topic mention: ${keyword}.`
+        }
+      ];
+      renderResults(items, 'sample data');
+    }
+
+    els.fetchBtn.addEventListener('click', openModal);
+    els.cancelBtn.addEventListener('click', closeModal);
+    els.sampleBtn.addEventListener('click', loadSample);
+
+    els.continueBtn.addEventListener('click', () => {
+      const token = els.tokenInput.value.trim();
+      if (!token) {
+        alert('Please enter a Threads access token to continue.');
+        return;
+      }
+      fetchLive(token);
+    });
+
+    els.keyword.addEventListener('input', updateRequestPreview);
+    els.mode.addEventListener('change', updateRequestPreview);
+    updateRequestPreview();
+  </script>
+</body>
+</html>
